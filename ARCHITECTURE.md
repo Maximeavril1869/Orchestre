@@ -4,7 +4,7 @@ PWA statique, sans dépendance ni serveur.
 
 | Fichier | Rôle |
 |---|---|
-| index.html | Écran (onglets Plan, Effectifs, Réglages), styles |
+| index.html | Écran (onglets Plan, Effectifs avec pupitres dépliables, Réglages), styles |
 | app.js | Interface : plan SVG, glisser-déposer, fiche musicien, export/import |
 | logic.js | Logique pure : placement, effectifs, géométrie des arcs, validation d'import |
 | sw.js | Fonctionnement hors ligne (cache `orchestre-<version>`) |

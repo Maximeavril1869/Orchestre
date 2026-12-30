@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.1.0'; // identique à VERSION dans sw.js
+const APP_VERSION = '1.2.0'; // identique à VERSION dans sw.js
 const KEY = 'orchestre-v1';
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -207,12 +207,27 @@ function render() {
   $('n-members').textContent = s.members; $('n-others').textContent = s.total - s.members;
   $('sections').textContent = s.sections.length ? '' : 'Aucun musicien pour l’instant.';
   s.sections.forEach(x => {
-    const line = el('div', { class: 'line' });
+    const box = el('details', { class: 'section' });
+    box.open = opened.has(x.instrument);
+    box.addEventListener('toggle', () => { box.open ? opened.add(x.instrument) : opened.delete(x.instrument); });
+    const head = el('summary', { class: 'line' });
     const d = el('span', { class: 'dot' }); d.style.background = L.colorOf(x.instrument);
-    line.append(d, el('span', { class: 'grow' }, x.instrument), el('strong', {}, String(x.count)));
-    $('sections').append(line);
+    head.append(d, el('span', { class: 'grow' }, x.instrument), el('strong', {}, String(x.count)), el('span', { class: 'arrow' }, '▾'));
+    box.append(head);
+    state.musicians.filter(m => m.instrument === x.instrument)
+      .sort((p, q) => p.name.localeCompare(q.name, 'fr'))
+      .forEach(m => {
+        const line = el('label', { class: 'line person' });
+        const tick = el('input', { type: 'checkbox' });
+        tick.checked = !!m.member;
+        tick.addEventListener('change', () => { m.member = tick.checked; commit(); });
+        line.append(el('span', { class: 'grow' }, m.name), el('span', { class: 'muted' }, 'Adhérent'), tick);
+        box.append(line);
+      });
+    $('sections').append(box);
   });
 }
+const opened = new Set(); // pupitres dépliés
 
 $('version').textContent = APP_VERSION;
 render();
