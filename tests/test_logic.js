@@ -15,6 +15,9 @@ assert.strictEqual(L.displaced(s, [3]).length, 1);
 L.setRows(s, [3]); assert.strictEqual(s.musicians[0].row, null);
 assert.strictEqual(L.parse(JSON.stringify(s)).musicians.length, 3);
 assert.throws(() => L.parse('{}'));
+assert.strictEqual(L.stats(L.parse(JSON.stringify(s))).members, 0);      // anciennes sauvegardes
+s.musicians[0].member = true;
+assert.strictEqual(L.stats(L.parse(JSON.stringify(s))).members, 1);
 for (const rows of [[1], [8, 10, 11, 11], Array(8).fill(20)]) {
   const g = L.layout(rows);
   assert.strictEqual(g.seats.length, rows.reduce((a, b) => a + b));

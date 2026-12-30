@@ -11,7 +11,7 @@ PWA statique, sans dépendance ni serveur.
 | tests/test_logic.js | `node tests/test_logic.js` |
 
 ## Données
-`localStorage['orchestre-v1']` : `{ rows: [chaises par rang], musicians: [{ id, name, instrument, row, seat }] }` (`row = null` : sans chaise). Même format pour l'export. Aucun envoi réseau.
+`localStorage['orchestre-v1']` : `{ rows: [chaises par rang], musicians: [{ id, name, instrument, member, row, seat }] }` (`row = null` : sans chaise ; `member` : adhérent, faux par défaut). Même format pour l'export. Aucun envoi réseau.
 
 ## Version
 `APP_VERSION` (app.js) = `VERSION` (sw.js). Les deux sont à incrémenter à chaque mise à jour.

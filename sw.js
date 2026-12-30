@@ -1,5 +1,5 @@
 /* Service worker — Orchestre. Voir ARCHITECTURE.md : VERSION = APP_VERSION de app.js. */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = 'orchestre-' + VERSION;
 const ASSETS = [
   './',

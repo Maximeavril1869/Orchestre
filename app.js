@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '1.0.0'; // identique à VERSION dans sw.js
+const APP_VERSION = '1.1.0'; // identique à VERSION dans sw.js
 const KEY = 'orchestre-v1';
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -31,11 +31,16 @@ function renderPlan() {
   g.seats.forEach(s => {
     const m = L.at(state, s.row, s.seat);
     const seat = el('svg:g', { class: 'seat' + (m ? ' used' : ''), 'data-row': s.row, 'data-seat': s.seat });
-    seat.append(el('svg:title', {}, m ? m.name + ', ' + m.instrument : 'Chaise vide'));
+    seat.append(el('svg:title', {}, m ? m.name + ', ' + m.instrument + (m.member ? ', adhérent' : ', non adhérent') : 'Chaise vide'));
     seat.append(el('svg:circle', { cx: s.x, cy: s.y, r: r, fill: m ? L.colorOf(m.instrument) : 'transparent', stroke: m ? 'none' : '#7A5C66', 'stroke-width': 3, 'stroke-dasharray': m ? '' : '6 5' }));
     if (m) {
       seat.append(el('svg:text', { class: 'ini', x: s.x, y: s.y + r * 0.3, 'font-size': r * 0.85 }, initials(m.name)));
       seat.append(el('svg:text', { class: 'nom', x: s.x, y: s.y + r + 17, 'font-size': 18 }, short(m.name)));
+      if (m.member) {
+        const bx = s.x + r * 0.72, by = s.y - r * 0.72;
+        seat.append(el('svg:circle', { class: 'badge', cx: bx, cy: by, r: r * 0.42, fill: '#F6EBDD', stroke: '#1B0F14', 'stroke-width': 2 }));
+        seat.append(el('svg:text', { x: bx, y: by + r * 0.21, 'font-size': r * 0.6, 'font-weight': 700, fill: '#1B0F14' }, '✓'));
+      }
     }
     if (m) draggable(seat, m, () => openDialog(s.row, s.seat, m));
     else seat.addEventListener('click', () => openDialog(s.row, s.seat, null));
@@ -46,7 +51,7 @@ function renderPlan() {
 function chip(m) {
   const b = el('button', { class: 'chip' });
   const d = el('span', { class: 'dot' }); d.style.background = L.colorOf(m.instrument);
-  b.append(d, document.createTextNode(m.name + ' · ' + m.instrument));
+  b.append(d, document.createTextNode(m.name + ' · ' + m.instrument + (m.member ? ' ✓' : '')));
   draggable(b, m, () => openDialog(null, null, m));
   return b;
 }
@@ -102,6 +107,7 @@ function openDialog(row, seat, m) {
   $('f-inst').append(el('option', { value: '__other' }, 'Autre…'));
   $('f-inst').value = m ? m.instrument : (openDialog.last || L.INSTRUMENTS[0]);
   $('f-other').value = ''; $('f-other-wrap').hidden = true;
+  $('f-member').checked = !!(m && m.member);
   $('lift').hidden = !(m && m.row !== null);
   $('del').hidden = !m;
   $('dlg').showModal();
@@ -118,9 +124,10 @@ $('ok').addEventListener('click', () => {
   if (!name) return alert('Indique un nom.');
   if (!inst) return alert('Indique un instrument.');
   openDialog.last = inst;
-  if (editing.m) { editing.m.name = name; editing.m.instrument = inst; }
+  const member = $('f-member').checked;
+  if (editing.m) { editing.m.name = name; editing.m.instrument = inst; editing.m.member = member; }
   else {
-    const m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, instrument: inst, row: null, seat: null };
+    const m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, instrument: inst, member, row: null, seat: null };
     state.musicians.push(m);
     if (editing.row !== null) L.place(state, m.id, editing.row, editing.seat);
   }
@@ -197,6 +204,7 @@ function render() {
   $('bench').textContent = '';
   free.forEach(m => $('bench').append(chip(m)));
   $('n-total').textContent = s.total; $('n-empty').textContent = s.empty; $('n-unplaced').textContent = s.unplaced;
+  $('n-members').textContent = s.members; $('n-others').textContent = s.total - s.members;
   $('sections').textContent = s.sections.length ? '' : 'Aucun musicien pour l’instant.';
   s.sections.forEach(x => {
     const line = el('div', { class: 'line' });

@@ -9,7 +9,7 @@
   const DEFAULT_ROWS = [8, 10, 11, 11];
 
   function emptyState() { return { rows: DEFAULT_ROWS.slice(), musicians: [] }; }
-  /* musicien : { id, name, instrument, row, seat } ; row = null si non placé */
+  /* musicien : { id, name, instrument, member, row, seat } ; row = null si non placé */
 
   function colorOf(instrument) {
     let i = INSTRUMENTS.indexOf(instrument);
@@ -45,7 +45,8 @@
     state.musicians.forEach(m => { by[m.instrument] = (by[m.instrument] || 0) + 1; });
     const sections = Object.keys(by).map(k => ({ instrument: k, count: by[k] }))
       .sort((a, b) => order(a.instrument) - order(b.instrument) || a.instrument.localeCompare(b.instrument, 'fr'));
-    return { total: state.musicians.length, chairs, placed, unplaced: state.musicians.length - placed, empty: chairs - placed, sections };
+    return { total: state.musicians.length, chairs, placed, unplaced: state.musicians.length - placed, empty: chairs - placed,
+      members: state.musicians.filter(m => m.member).length, sections };
   }
   function order(i) { const n = INSTRUMENTS.indexOf(i); return n < 0 ? INSTRUMENTS.length : n; }
 
@@ -82,7 +83,7 @@
       if (!m || typeof m.name !== 'string' || typeof m.instrument !== 'string') throw new Error('format');
       const row = Number.isInteger(m.row) ? m.row : null, seat = Number.isInteger(m.seat) ? m.seat : null;
       const ok = row !== null && seat !== null && row >= 0 && seat >= 0 && row < rows.length && seat < rows[row] && !at(state, row, seat);
-      state.musicians.push({ id: 'm' + i + '-' + Date.now().toString(36), name: m.name, instrument: m.instrument, row: ok ? row : null, seat: ok ? seat : null });
+      state.musicians.push({ id: 'm' + i + '-' + Date.now().toString(36), name: m.name, instrument: m.instrument, member: m.member === true, row: ok ? row : null, seat: ok ? seat : null });
     });
     return state;
   }
