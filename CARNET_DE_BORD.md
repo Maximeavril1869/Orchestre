@@ -1,0 +1,7 @@
+# Carnet de bord
+
+## 2026-12-30 : version 1.0.0
+- Besoin : suivi des effectifs (nombre seul, pas de présences), rangées sur scène, iPhone et iPad, ~40 musiciens saisis à la main, rangs et chaises par rang réglables, une seule disposition.
+- Création de l'app : plan en arcs, déplacement au doigt, effectifs par pupitre, export/import.
+- Tests de logique et vérification navigateur.
+- Idées proposées, non retenues à ce stade : voix (1re, 2e), chef de pupitre, présences, export image/PDF.

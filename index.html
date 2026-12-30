@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orchestre</title>
+<meta name="theme-color" content="#1B0F14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Orchestre">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root { color-scheme: dark; --bg:#1B0F14; --card:#2A1820; --ink:#F6EBDD; --muted:#B59A94; --line:#47303A; --brass:#D9A94E; --brass-ink:#24150A; --err:#FF9C8F; }
+* { box-sizing: border-box; touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+header.app-header { padding: 20px 16px 8px; max-width: 1100px; margin: 0 auto; }
+h1 { margin: 0; font: 28px/1.2 Georgia, "Times New Roman", serif; color: var(--brass); }
+header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+main { max-width: 1100px; margin: 0 auto; padding: 4px 12px calc(90px + env(safe-area-inset-bottom)); }
+[hidden] { display: none !important; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
+h2 { margin: 0 0 8px; font: 18px Georgia, serif; }
+button, input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-height: 44px; }
+button.primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
+button.danger { color: var(--err); }
+button:disabled { opacity: .35; }
+input, select { width: 100%; margin: 4px 0 10px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.muted { color: var(--muted); font-size: 14px; }
+#stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+#plan { display: block; margin: 0 auto; width: 100%; height: auto; max-height: 60vh; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#stage.big #plan { width: 1000px; max-height: none; }
+.seat { cursor: pointer; }
+.seat.used { touch-action: none; }
+.seat text { pointer-events: none; text-anchor: middle; }
+.seat .ini { fill: #1B0F14; font-weight: 700; }
+.seat .nom { fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 5px; }
+.seat.target circle { stroke: #fff; stroke-width: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex: none; }
+#ghost { position: fixed; pointer-events: none; z-index: 30; transform: translate(-50%, -140%); background: var(--brass); color: var(--brass-ink); border-radius: 10px; padding: 6px 10px; font-weight: 600; white-space: nowrap; }
+.line { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.line:last-child { border: 0; }
+.line .grow { flex: 1; }
+.step button { width: 44px; }
+.big-num { font: 28px Georgia, serif; color: var(--brass); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+nav button { flex: 1; border: 0; background: none; border-radius: 0; min-height: 56px; color: var(--muted); }
+nav button[aria-selected="true"] { color: var(--brass); font-weight: 700; }
+dialog { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; width: min(420px, 92vw); max-height: 85vh; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <h1>Orchestre</h1>
+  <p><span id="summary"></span> · version <span id="version"></span></p>
+</header>
+<main>
+  <section id="tab-plan">
+    <div class="card">
+      <div id="stage"><svg id="plan" role="img" aria-label="Plan de scène"></svg></div>
+      <div class="row"><button id="zoom">Agrandir</button><button id="add" class="primary">Ajouter un musicien</button></div>
+      <p class="muted">Touche une chaise pour la remplir ou la modifier. Fais glisser un musicien pour le déplacer (sur une chaise occupée, les deux échangent).</p>
+    </div>
+    <div class="card" id="bench-card"><h2>Sans chaise</h2><div id="bench" class="row"></div></div>
+  </section>
+  <section id="tab-count" hidden>
+    <div class="card grid">
+      <div><div class="big-num" id="n-total"></div><div class="muted">musiciens</div></div>
+      <div><div class="big-num" id="n-empty"></div><div class="muted">chaises vides</div></div>
+      <div><div class="big-num" id="n-unplaced"></div><div class="muted">sans chaise</div></div>
+    </div>
+    <div class="card"><h2>Par pupitre</h2><div id="sections"></div></div>
+  </section>
+  <section id="tab-setup" hidden>
+    <div class="card"><h2>Rangs et chaises</h2><p class="muted">Le rang 1 est le plus proche du chef.</p><div id="rows"></div>
+      <div class="row"><button id="row-add">Ajouter un rang</button><button id="row-del">Retirer le dernier</button></div></div>
+    <div class="card"><h2>Sauvegarde</h2><p class="muted">Les noms restent sur cet appareil. Exporte un fichier pour les sauvegarder ou les passer sur un autre appareil.</p>
+      <div class="row"><button id="export">Exporter</button><button id="import">Importer</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden></div>
+  </section>
+</main>
+<nav>
+  <button data-tab="plan" aria-selected="true">Plan</button>
+  <button data-tab="count" aria-selected="false">Effectifs</button>
+  <button data-tab="setup" aria-selected="false">Réglages</button>
+</nav>
+<dialog id="dlg">
+  <h2 id="dlg-title"></h2>
+  <div id="dlg-pick"><label>Placer un musicien sans chaise<select id="pick"></select></label></div>
+  <label>Nom<input id="f-name" autocomplete="off" autocapitalize="words"></label>
+  <label>Instrument<select id="f-inst"></select></label>
+  <label id="f-other-wrap" hidden>Autre instrument<input id="f-other" autocomplete="off"></label>
+  <div class="row"><button id="ok" class="primary">Enregistrer</button><button id="cancel">Annuler</button></div>
+  <div class="row" style="margin-top:12px"><button id="lift">Retirer de la chaise</button><button id="del" class="danger">Supprimer</button></div>
+</dialog>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
