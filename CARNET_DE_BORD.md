@@ -5,3 +5,4 @@
 - Création de l'app : plan en arcs, déplacement au doigt, effectifs par pupitre, export/import.
 - Tests de logique et vérification navigateur.
 - Idées proposées, non retenues à ce stade : voix (1re, 2e), chef de pupitre, présences, export image/PDF.
+- Code versé dans `main`. GitHub Pages à activer à la main (Settings → Pages → branche main, dossier racine) : refusé depuis la session.
